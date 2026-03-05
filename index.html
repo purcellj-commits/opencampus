@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>Open Campus Pass</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --navy-mid: #1a3260;
+    --blue: #2563eb;
+    --blue-light: #3b82f6;
+    --amber: #f59e0b;
+    --amber-light: #fcd34d;
+    --green: #10b981;
+    --red: #ef4444;
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-400: #94a3b8;
+    --gray-600: #475569;
+    --gray-800: #1e293b;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand { display: flex; align-items: center; gap: 14px; }
+  .header-icon {
+    width: 44px; height: 44px;
+    background: var(--amber);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .header-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .header-sub { font-size: 12px; color: var(--gray-400); margin-top: 1px; font-family: 'DM Mono', monospace; }
+  .header-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--amber-light);
+    letter-spacing: 1px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 0 28px;
+  }
+  .tab {
+    padding: 14px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-400);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+  .tab:hover:not(.active) { color: var(--white); }
+  .tab-badge {
+    background: var(--blue);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 20px;
+    min-width: 22px;
+    text-align: center;
+  }
+
+  /* MAIN CONTENT */
+  .main { padding: 28px; max-width: 900px; margin: 0 auto; }
+
+  /* PANEL */
+  .panel {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .panel-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .panel-icon.green { background: rgba(16,185,129,0.2); }
+  .panel-icon.red { background: rgba(239,68,68,0.2); }
+  .panel-icon.blue { background: rgba(37,99,235,0.2); }
+  .panel-title { font-size: 17px; font-weight: 700; }
+  .panel-desc { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .panel-body { padding: 24px; }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-full { grid-column: 1 / -1; }
+  .form-group { display: flex; flex-direction: column; gap: 8px; }
+  label { font-size: 13px; font-weight: 600; color: var(--gray-400); letter-spacing: 0.5px; text-transform: uppercase; }
+  input[type="text"], input[type="number"] {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius-sm);
+    padding: 15px 18px;
+    font-size: 17px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus {
+    border-color: var(--blue-light);
+    background: rgba(59,130,246,0.08);
+  }
+  input::placeholder { color: var(--gray-600); }
+
+  /* CAMERA SECTION */
+  .camera-section {
+    background: rgba(0,0,0,0.3);
+    border: 2px dashed rgba(255,255,255,0.15);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+  }
+  .camera-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+    padding: 32px;
+    cursor: pointer;
+    min-height: 200px;
+  }
+  .camera-placeholder .cam-icon { font-size: 40px; opacity: 0.4; }
+  .camera-placeholder p { color: var(--gray-400); font-size: 14px; }
+  #cameraPreview {
+    width: 100%; max-height: 240px;
+    object-fit: cover;
+    display: none;
+  }
+  #capturedPhoto {
+    width: 100%; max-height: 240px;
+    object-fit: cover;
+    display: none;
+  }
+  .camera-controls {
+    display: flex; gap: 10px;
+    padding: 12px;
+    background: rgba(0,0,0,0.4);
+    justify-content: center;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    padding: 14px 24px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    letter-spacing: 0.2px;
+    -webkit-appearance: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: var(--blue-light); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-danger { background: var(--red); color: white; }
+  .btn-amber { background: var(--amber); color: var(--navy); }
+  .btn-amber:hover { background: var(--amber-light); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.08);
+    color: var(--gray-400);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.12); color: white; }
+  .btn-sm { padding: 10px 16px; font-size: 13px; }
+  .btn-full { width: 100%; margin-top: 20px; padding: 18px; font-size: 17px; }
+
+  /* CHECKOUT SEARCH */
+  .search-row { display: flex; gap: 12px; align-items: flex-end; }
+  .search-row .form-group { flex: 1; }
+
+  /* LOG TABLE */
+  .log-controls {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+  }
+  .log-count { font-size: 13px; color: var(--gray-400); }
+  .log-count span { color: var(--white); font-weight: 700; }
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { background: rgba(255,255,255,0.06); }
+  th {
+    padding: 13px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    white-space: nowrap;
+  }
+  td {
+    padding: 14px 16px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    vertical-align: middle;
+  }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  .student-thumb {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+  }
+  .no-photo {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.07);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    color: var(--gray-600);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-in { background: rgba(16,185,129,0.15); color: #34d399; }
+  .badge-out { background: rgba(148,163,184,0.15); color: var(--gray-400); }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .mono { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--gray-400); }
+
+  /* PHOTO MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-img { max-width: 340px; width: 100%; border-radius: 16px; box-shadow: 0 40px 80px rgba(0,0,0,0.5); }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    background: rgba(255,255,255,0.1);
+    border: none; color: white; font-size: 24px;
+    width: 44px; height: 44px; border-radius: 50%;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* TOAST */
+  .toast-container { position: fixed; bottom: 32px; right: 32px; z-index: 500; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    background: var(--gray-800);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    min-width: 240px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.success { border-color: rgba(16,185,129,0.4); }
+  .toast.error { border-color: rgba(239,68,68,0.4); }
+
+  /* STATS ROW */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-sm);
+    padding: 18px 20px;
+  }
+  .stat-val { font-size: 28px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .stat-label { font-size: 12px; color: var(--gray-400); margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-val.green { color: var(--green); }
+  .stat-val.amber { color: var(--amber); }
+  .stat-val.blue { color: var(--blue-light); }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--gray-600); }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 14px; opacity: 0.3; }
+  .empty-state p { font-size: 15px; }
+
+  /* SECTION DIVIDER */
+  .section-gap { margin-top: 24px; }
+
+  /* CHECKOUT RESULTS */
+  .checkout-result {
+    display: none;
+    margin-top: 20px;
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+  }
+  .checkout-result.visible { display: flex; gap: 16px; align-items: center; }
+  .checkout-student-info { flex: 1; }
+  .checkout-student-name { font-size: 18px; font-weight: 700; }
+  .checkout-student-id { font-size: 13px; color: var(--gray-400); font-family: 'DM Mono', monospace; margin-top: 4px; }
+  .checkout-time { font-size: 13px; color: #34d399; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="header-icon">🏫</div>
+    <div>
+      <div class="header-title">Open Campus Pass</div>
+      <div class="header-sub" id="headerDate"></div>
+    </div>
+  </div>
+  <div class="header-time" id="headerTime"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="checkin">
+    <span>✅</span> Check In
+  </div>
+  <div class="tab" data-tab="checkout">
+    <span>🚪</span> Check Out
+  </div>
+  <div class="tab" data-tab="log">
+    <span>📋</span> Log
+    <span class="tab-badge" id="logBadge">0</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ========== CHECK IN ========== -->
+  <div id="tab-checkin">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-val green" id="statOnCampus">0</div>
+        <div class="stat-label">Currently On Campus</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val amber" id="statCheckedOut">0</div>
+        <div class="stat-label">Checked Out Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val blue" id="statTotal">0</div>
+        <div class="stat-label">Total Entries Today</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-icon green">✅</div>
+        <div>
+          <div class="panel-title">Student Check-In</div>
+          <div class="panel-desc">Enter student info and capture photo</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Student Name</label>
+            <input type="text" id="ciName" placeholder="First Last" autocomplete="off" autocorrect="off"/>
+          </div>
+          <div class="form-group">
+            <label>Student ID</label>
+            <input type="text" id="ciId" placeholder="e.g. 123456" autocomplete="off"/>
+          </div>
+          <div class="form-group form-full">
+            <label>Photo (optional)</label>
+            <div class="camera-section" id="cameraSection">
+              <div class="camera-placeholder" id="cameraPlaceholder" onclick="startCamera()">
+                <div class="cam-icon">📷</div>
+                <p>Tap to activate camera</p>
+              </div>
+              <video id="cameraPreview" autoplay playsinline></video>
+              <img id="capturedPhoto" alt="Captured"/>
+              <div class="camera-controls" id="cameraControls" style="display:none;">
+                <button class="btn btn-primary btn-sm" onclick="capturePhoto()">📸 Capture</button>
+                <button class="btn btn-ghost btn-sm" onclick="retakePhoto()" id="retakeBtn" style="display:none;">🔄 Retake</button>
+                <button class="btn btn-ghost btn-sm" onclick="stopCamera()">✕ Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-success btn-full" onclick="checkIn()">✅ &nbsp; Record Check-In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CHECK OUT ========== -->
+  <div id="tab-checkout" style="display:none;">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-icon red">🚪</div>
+        <div>
+          <div class="panel-title">Student Check-Out</div>
+          <div class="panel-desc">Look up a student to record departure</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="search-row">
+          <div class="form-group">
+            <label>Search by Student ID or Name</label>
+            <input type="text" id="coSearch" placeholder="ID or Name..." autocomplete="off" oninput="searchStudents()"/>
+          </div>
+        </div>
+
+        <div id="searchResults" style="margin-top:14px;"></div>
+
+        <div class="checkout-result" id="checkoutResult">
+          <img id="coPhoto" class="student-thumb" style="width:60px;height:60px;" alt=""/>
+          <div class="checkout-student-info">
+            <div class="checkout-student-name" id="coName"></div>
+            <div class="checkout-student-id" id="coStudentId"></div>
+            <div class="checkout-time" id="coCheckedInAt"></div>
+          </div>
+          <button class="btn btn-danger" onclick="confirmCheckout()" id="coConfirmBtn">🚪 &nbsp; Check Out Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== LOG ========== -->
+  <div id="tab-log" style="display:none;">
+    <div class="log-controls">
+      <div class="log-count">Showing <span id="logCountSpan">0</span> records today</div>
+      <button class="btn btn-amber btn-sm" onclick="downloadCSV()">⬇ &nbsp; Export CSV</button>
+    </div>
+    <div class="panel">
+      <div class="table-wrap">
+        <table id="logTable">
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Name</th>
+              <th>Student ID</th>
+              <th>Check-In</th>
+              <th>Check-Out</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">📋</div>
+          <p>No records yet today. Check-ins will appear here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Photo Modal -->
+<div class="modal-overlay" id="photoModal" onclick="closeModal()">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <img class="modal-img" id="modalImg" alt="Student photo"/>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ---- STATE ----
+let records = JSON.parse(localStorage.getItem('campusRecords') || '[]');
+let mediaStream = null;
+let capturedPhotoData = null;
+let activeCheckoutId = null;
+
+// Filter to today
+function todayStr() {
+  return new Date().toLocaleDateString('en-US', {month:'2-digit',day:'2-digit',year:'numeric'});
+}
+function getTodayRecords() {
+  const today = new Date().toDateString();
+  return records.filter(r => new Date(r.checkInTime).toDateString() === today);
+}
+
+// ---- CLOCK ----
+function updateClock() {
+  const now = new Date();
+  document.getElementById('headerTime').textContent = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('headerDate').textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ---- TABS ----
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('[id^="tab-"]').forEach(p => p.style.display = 'none');
+    document.getElementById('tab-' + tab.dataset.tab).style.display = 'block';
+    if (tab.dataset.tab === 'log') renderLog();
+    if (tab.dataset.tab === 'checkout') {
+      document.getElementById('coSearch').value = '';
+      document.getElementById('searchResults').innerHTML = '';
+      document.getElementById('checkoutResult').classList.remove('visible');
+    }
+  });
+});
+
+// ---- CAMERA ----
+async function startCamera() {
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
+    const video = document.getElementById('cameraPreview');
+    video.srcObject = mediaStream;
+    video.style.display = 'block';
+    document.getElementById('cameraPlaceholder').style.display = 'none';
+    document.getElementById('capturedPhoto').style.display = 'none';
+    document.getElementById('cameraControls').style.display = 'flex';
+    document.getElementById('retakeBtn').style.display = 'none';
+    capturedPhotoData = null;
+  } catch(e) {
+    showToast('⚠️ Camera not available', 'error');
+  }
+}
+
+function capturePhoto() {
+  const video = document.getElementById('cameraPreview');
+  const canvas = document.createElement('canvas');
+  canvas.width = 320; canvas.height = 240;
+  canvas.getContext('2d').drawImage(video, 0, 0, 320, 240);
+  capturedPhotoData = canvas.toDataURL('image/jpeg', 0.8);
+  const img = document.getElementById('capturedPhoto');
+  img.src = capturedPhotoData;
+  img.style.display = 'block';
+  video.style.display = 'none';
+  document.getElementById('retakeBtn').style.display = 'inline-flex';
+  stopStreamOnly();
+  showToast('📸 Photo captured!', 'success');
+}
+
+function retakePhoto() {
+  document.getElementById('capturedPhoto').style.display = 'none';
+  capturedPhotoData = null;
+  startCamera();
+}
+
+function stopStreamOnly() {
+  if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+}
+
+function stopCamera() {
+  stopStreamOnly();
+  document.getElementById('cameraPreview').style.display = 'none';
+  document.getElementById('capturedPhoto').style.display = 'none';
+  document.getElementById('cameraPlaceholder').style.display = 'flex';
+  document.getElementById('cameraControls').style.display = 'none';
+  capturedPhotoData = null;
+}
+
+// ---- CHECK IN ----
+function checkIn() {
+  const name = document.getElementById('ciName').value.trim();
+  const id = document.getElementById('ciId').value.trim();
+  if (!name) { showToast('⚠️ Please enter a student name', 'error'); document.getElementById('ciName').focus(); return; }
+  if (!id) { showToast('⚠️ Please enter a student ID', 'error'); document.getElementById('ciId').focus(); return; }
+
+  const now = new Date();
+  const record = {
+    uid: Date.now() + Math.random().toString(36).slice(2,6),
+    name, id,
+    checkInTime: now.toISOString(),
+    checkOutTime: null,
+    photo: capturedPhotoData || null,
+    date: now.toDateString()
+  };
+
+  records.push(record);
+  saveRecords();
+  updateStats();
+  updateBadge();
+
+  document.getElementById('ciName').value = '';
+  document.getElementById('ciId').value = '';
+  stopCamera();
+  showToast(`✅ ${name} checked in at ${formatTime(now)}`, 'success');
+}
+
+// ---- CHECK OUT ----
+function searchStudents() {
+  const q = document.getElementById('coSearch').value.trim().toLowerCase();
+  const resultsDiv = document.getElementById('searchResults');
+  document.getElementById('checkoutResult').classList.remove('visible');
+  activeCheckoutId = null;
+
+  if (!q) { resultsDiv.innerHTML = ''; return; }
+
+  const todayRecs = getTodayRecords().filter(r => !r.checkOutTime);
+  const matches = todayRecs.filter(r =>
+    r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q)
+  );
+
+  if (!matches.length) {
+    resultsDiv.innerHTML = `<div style="color:var(--gray-400);font-size:14px;padding:10px 0;">No active check-ins found matching "${q}"</div>`;
+    return;
+  }
+
+  resultsDiv.innerHTML = matches.map(r => `
+    <div onclick="selectForCheckout('${r.uid}')" style="
+      display:flex;align-items:center;gap:14px;padding:14px;
+      background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);
+      border-radius:10px;margin-bottom:8px;cursor:pointer;transition:background 0.15s;
+    " onmouseover="this.style.background='rgba(255,255,255,0.09)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+      ${r.photo
+        ? `<img src="${r.photo}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:2px solid rgba(255,255,255,0.15);" />`
+        : `<div style="width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;font-size:18px;">👤</div>`
+      }
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:15px;">${r.name}</div>
+        <div style="font-size:12px;color:var(--gray-400);font-family:'DM Mono',monospace;margin-top:2px;">${r.id}</div>
+        <div style="font-size:12px;color:#34d399;margin-top:3px;">In since ${formatTime(new Date(r.checkInTime))}</div>
+      </div>
+      <span style="color:var(--amber);font-size:13px;font-weight:600;">Select →</span>
+    </div>
+  `).join('');
+}
+
+function selectForCheckout(uid) {
+  const record = records.find(r => r.uid === uid);
+  if (!record) return;
+  activeCheckoutId = uid;
+  document.getElementById('searchResults').innerHTML = '';
+  document.getElementById('coSearch').value = '';
+
+  const result = document.getElementById('checkoutResult');
+  const photo = document.getElementById('coPhoto');
+  if (record.photo) {
+    photo.src = record.photo;
+    photo.style.display = 'block';
+  } else {
+    photo.style.display = 'none';
+  }
+  document.getElementById('coName').textContent = record.name;
+  document.getElementById('coStudentId').textContent = 'ID: ' + record.id;
+  document.getElementById('coCheckedInAt').textContent = 'Checked in at ' + formatTime(new Date(record.checkInTime));
+  result.classList.add('visible');
+}
+
+function confirmCheckout() {
+  const record = records.find(r => r.uid === activeCheckoutId);
+  if (!record) return;
+  const now = new Date();
+  record.checkOutTime = now.toISOString();
+  saveRecords();
+  updateStats();
+  updateBadge();
+  document.getElementById('checkoutResult').classList.remove('visible');
+  activeCheckoutId = null;
+  showToast(`🚪 ${record.name} checked out at ${formatTime(now)}`, 'success');
+}
+
+// ---- LOG ----
+function renderLog() {
+  const recs = getTodayRecords().reverse();
+  document.getElementById('logCountSpan').textContent = recs.length;
+  document.getElementById('emptyState').style.display = recs.length ? 'none' : 'block';
+  document.getElementById('logTable').style.display = recs.length ? 'table' : 'none';
+
+  document.getElementById('logBody').innerHTML = recs.map(r => `
+    <tr>
+      <td>
+        ${r.photo
+          ? `<img src="${r.photo}" class="student-thumb" onclick="openModal('${r.uid}')" title="Click to enlarge"/>`
+          : `<div class="no-photo">👤</div>`
+        }
+      </td>
+      <td style="font-weight:600;">${escHtml(r.name)}</td>
+      <td><span class="mono">${escHtml(r.id)}</span></td>
+      <td><span class="mono">${formatTime(new Date(r.checkInTime))}</span></td>
+      <td><span class="mono">${r.checkOutTime ? formatTime(new Date(r.checkOutTime)) : '—'}</span></td>
+      <td>
+        ${r.checkOutTime
+          ? `<span class="badge badge-out"><span class="badge-dot"></span>Out</span>`
+          : `<span class="badge badge-in"><span class="badge-dot"></span>On Campus</span>`
+        }
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ---- STATS ----
+function updateStats() {
+  const today = getTodayRecords();
+  const onCampus = today.filter(r => !r.checkOutTime).length;
+  const checkedOut = today.filter(r => r.checkOutTime).length;
+  document.getElementById('statOnCampus').textContent = onCampus;
+  document.getElementById('statCheckedOut').textContent = checkedOut;
+  document.getElementById('statTotal').textContent = today.length;
+}
+
+function updateBadge() {
+  document.getElementById('logBadge').textContent = getTodayRecords().length;
+  document.getElementById('logCountSpan').textContent = getTodayRecords().length;
+}
+
+// ---- CSV EXPORT ----
+function downloadCSV() {
+  const recs = getTodayRecords();
+  if (!recs.length) { showToast('⚠️ No records to export', 'error'); return; }
+  const rows = [['Name','Student ID','Check-In Date','Check-In Time','Check-Out Time','Status']];
+  recs.forEach(r => {
+    const inDate = new Date(r.checkInTime);
+    const outTime = r.checkOutTime ? formatTime(new Date(r.checkOutTime)) : '';
+    rows.push([
+      r.name, r.id,
+      inDate.toLocaleDateString('en-US'),
+      formatTime(inDate),
+      outTime,
+      r.checkOutTime ? 'Checked Out' : 'On Campus'
+    ]);
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `campus_log_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast(`⬇ Exported ${recs.length} records`, 'success');
+}
+
+// ---- MODAL ----
+function openModal(uid) {
+  const r = records.find(x => x.uid === uid);
+  if (!r || !r.photo) return;
+  document.getElementById('modalImg').src = r.photo;
+  document.getElementById('photoModal').classList.add('open');
+}
+function closeModal() { document.getElementById('photoModal').classList.remove('open'); }
+
+// ---- TOAST ----
+function showToast(msg, type='success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${msg}</span>`;
+  container.appendChild(toast);
+  requestAnimationFrame(() => { requestAnimationFrame(() => toast.classList.add('show')); });
+  setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+}
+
+// ---- UTILS ----
+function formatTime(d) { return d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function saveRecords() { localStorage.setItem('campusRecords', JSON.stringify(records)); }
+
+// ---- ENTER KEY SUBMIT ----
+document.getElementById('ciId').addEventListener('keydown', e => { if (e.key === 'Enter') checkIn(); });
+document.getElementById('coSearch').addEventListener('keydown', e => { if (e.key === 'Enter') searchStudents(); });
+
+// ---- INIT ----
+updateStats();
+updateBadge();
+document.getElementById('logTable').style.display = 'none';
+</script>
+</body>
+</html>
